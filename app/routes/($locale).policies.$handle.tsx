@@ -1,7 +1,7 @@
 import {Link, useLoaderData} from 'react-router';
 import {useI18n} from '~/lib/useI18n';
 import {sanitizeShopifyHtml} from '~/lib/.server/sanitize.server';
-import {detectLocaleFromRequest} from '~/lib/i18n';
+import {detectLocaleFromRequest, getDictionary} from '~/lib/i18n';
 import {absoluteUrl, simpleSeo} from '~/lib/.server/seo.server';
 import {routeMeta} from '~/lib/seo-urls';
 import {RouteError} from '~/components/RouteError';
@@ -45,8 +45,10 @@ export async function loader({params, context, request}: Route.LoaderArgs) {
   }
 
   const locale = detectLocaleFromRequest(request);
+  // Shopify returns policy titles in English whatever the language.
+  const titles: Record<string, string> = getDictionary(locale).policies.titles;
   const {seo} = simpleSeo({
-    title: policy.title,
+    title: titles[params.handle] ?? policy.title,
     url: absoluteUrl(`/policies/${params.handle}`, locale),
   });
 

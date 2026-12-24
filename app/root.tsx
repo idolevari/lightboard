@@ -2,7 +2,6 @@ import type {ReactNode} from 'react';
 import {
   Analytics,
   getShopAnalytics,
-  useCustomerPrivacy,
   useNonce,
 } from '@shopify/hydrogen';
 import {
@@ -175,6 +174,9 @@ export async function loader(args: Route.LoaderArgs) {
       // Shopify's cookie banner. Which regions see it is set in Admin →
       // Settings → Customer privacy → Cookie banner (must include Israel /
       // "All regions"). Meta Pixel waits for an explicit marketing "yes".
+      // <Analytics.Provider> must stay the only caller of
+      // useCustomerPrivacy: a second call without the banner loads the plain
+      // consent script as well, and then Shopify never opens the banner.
       withPrivacyBanner: true,
       // localize the privacy banner
       country: args.context.storefront.i18n.country,
@@ -267,37 +269,6 @@ export function Layout({children}: LayoutProps) {
   );
 }
 
-type PrivacyGateProps = {
-  checkoutDomain: string;
-  storefrontAccessToken: string;
-};
-
-/**
- * Mounts Shopify's Customer Privacy API and registers a dev-only callback
- * for visitor consent collection. Returns null — its only job is to fire
- * the side effect of loading the consent-tracking script and wiring the
- * `visitorConsentCollected` event listener so other components (e.g.
- * <MetaPixel />) can read consent state.
- *
- * Note: <Analytics.Provider> internally also calls useCustomerPrivacy,
- * but the script loader dedupes by element id ("customer-privacy-api"),
- * so the script only loads once. Calling the hook again here gives us a
- * place to add custom consent-related side effects without forking the
- * Provider.
- */
-function PrivacyGate({checkoutDomain, storefrontAccessToken}: PrivacyGateProps) {
-  useCustomerPrivacy({
-    checkoutDomain,
-    storefrontAccessToken,
-    onVisitorConsentCollected: (consent) => {
-      if (process.env.NODE_ENV !== 'production') {
-        console.warn('[customer-privacy] consent collected', consent);
-      }
-    },
-  });
-  return null;
-}
-
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
 
@@ -320,12 +291,6 @@ export default function App() {
       shop={data.shop}
       consent={data.consent}
     >
-      {data.consent.checkoutDomain && data.consent.storefrontAccessToken ? (
-        <PrivacyGate
-          checkoutDomain={data.consent.checkoutDomain}
-          storefrontAccessToken={data.consent.storefrontAccessToken}
-        />
-      ) : null}
       <MetaPixel pixelId={data.metaPixelId ?? null} />
       <JsonLd data={data.jsonLd} />
       <PageLayout {...data}>

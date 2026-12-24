@@ -12,6 +12,8 @@ type CropDialogProps = {
   cancelLabel: string;
   zoomLabel: string;
   hint?: string;
+  /** Second half of the hint, hidden on touch screens (arrow keys). */
+  hintKeys?: string;
   /** Crop aspect, width / height (default square). */
   aspect?: number;
   /** Drawn over the crop area (e.g. the board outline). */
@@ -44,6 +46,7 @@ export function CropDialog({
   cancelLabel,
   zoomLabel,
   hint,
+  hintKeys,
   aspect = 1,
   overlay,
   renderPreview,
@@ -174,6 +177,9 @@ export function CropDialog({
         {hint ? (
           <p className="crop-dialog__hint" id={hintId}>
             {hint}
+            {hintKeys ? (
+              <span className="crop-dialog__hint-keys"> {hintKeys}</span>
+            ) : null}
           </p>
         ) : null}
         <div className="crop-dialog__zoom">

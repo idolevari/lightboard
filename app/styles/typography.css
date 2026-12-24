@@ -7,6 +7,10 @@
    HEBREW EYEBROWS — wide tracking breaks Hebrew
    word shapes; keep it for Latin only.
    ============================================ */
+html[lang="he"] {
+  --mono: "Ploni Space", "JetBrains Mono", "Ploni", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[lang="he"] .footer .footer-bottom { font-size: 13px; }
 html[lang="he"] :is(
   .section-eyebrow,
   .hero-eyebrow,

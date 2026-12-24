@@ -335,6 +335,9 @@
   cursor: pointer;
 }
 .crop-dialog__hint { margin: 0; font-size: 13px; color: var(--ink-soft); text-align: center; }
+@media (hover: none) and (pointer: coarse) {
+  .crop-dialog__hint-keys { display: none; }
+}
 .crop-dialog__stage:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
 .crop-dialog__actions {
   display: flex;

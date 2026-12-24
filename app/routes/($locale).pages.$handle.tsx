@@ -59,7 +59,11 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
       page.handle === CONTACT_HANDLE
         ? getDictionary(locale).contact.title
         : page.seo?.title || page.title,
-    description: page.seo?.description || undefined,
+    description:
+      page.seo?.description ||
+      (page.handle === CONTACT_HANDLE
+        ? getDictionary(locale).contact.kicker
+        : undefined),
     url: absoluteUrl(`/pages/${page.handle}`, locale),
   });
 

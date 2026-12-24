@@ -860,6 +860,7 @@ export function PhotoCustomizer({
           cancelLabel={t.cropCancel}
           zoomLabel={t.zoom}
           hint={isPrint ? pt.cropHint : t.cropHint}
+          hintKeys={isPrint ? undefined : t.cropHintKeys}
           aspect={config.aspect}
           overlay={isPrint ? <BoardCropOverlay /> : undefined}
           renderPreview={

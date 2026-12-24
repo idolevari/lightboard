@@ -46,6 +46,11 @@ export function Footer() {
         <div className="footer-bottom">
           <nav aria-label={f.legalNavLabel}>
             <ul className="footer-legal">
+              <li>
+                <NavLink to={to('/collections/all')} prefetch="intent">
+                  {dict.nav.shop}
+                </NavLink>
+              </li>
               {f.legal.map((l) => (
                 <li key={l.to}>
                   <NavLink to={to(l.to)} prefetch="intent">

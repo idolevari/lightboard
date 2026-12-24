@@ -176,3 +176,18 @@ test('the shop grid lists the Lightboard and the Printboard', async ({
   await expect(printboard).toBeVisible();
   await expect(printboard).toContainText(PRODUCT_PRICE);
 });
+
+/** Regression: the sticky "approve" scrolled to "upload a photo" instead. */
+test('the sticky bar approves the chosen design', async ({page, isMobile}) => {
+  test.skip(!isMobile, 'the sticky bar is mobile only');
+  await page.setViewportSize({width: 390, height: 700});
+  await page.goto(PRINTBOARD_PATH);
+  await waitForHydration(page);
+  await page
+    .getByRole('radiogroup', {name: pt.presetsTitle})
+    .getByRole('radio', {name: PRESET_NAME})
+    .click();
+  const bar = page.getByRole('region', {name: he.product.stickyLabel});
+  await bar.getByRole('button', {name: pt.approve}).click();
+  await expect(page.getByText(pt.ready)).toBeVisible();
+});

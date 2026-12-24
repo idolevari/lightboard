@@ -225,40 +225,6 @@
 }
 [dir="rtl"] .hero-tape-track { animation-direction: reverse; }
 
-.scroll-hint {
-  position: absolute;
-  right: 40px;
-  bottom: 80px;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  opacity: 0.7;
-  writing-mode: vertical-rl;
-  color: var(--white);
-}
-[dir="rtl"] .scroll-hint { right: auto; left: 40px; writing-mode: vertical-lr; }
-@media (max-width: 768px) {
-  /* Hint adds clutter on phones where vertical scroll is implicit. */
-  .scroll-hint { display: none; }
-}
-.scroll-hint::after {
-  content: "";
-  width: 1px; height: 40px;
-  background: currentColor;
-  opacity: 0.6;
-  animation: scroll-pulse 2s ease-in-out infinite;
-}
-@keyframes scroll-pulse {
-  0%, 100% { transform: scaleY(0.4); transform-origin: top; }
-  50% { transform: scaleY(1); transform-origin: top; }
-}
-
 /* ---------- Photo stage, glow, CTA and shoreline waves ---------- */
 @media (min-width: 900px) { .hero { --wl-h: 120px; } }
 .hero-stage { position: absolute; inset: 0; overflow: hidden; }

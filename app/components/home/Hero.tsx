@@ -276,10 +276,6 @@ export function Hero({
         </div>
       </div>
 
-      <div className="scroll-hint" aria-hidden="true">
-        SCROLL
-      </div>
-
       {tape.length > 0 && (
         <div className="hero-tape" aria-hidden="true">
           <div className="hero-tape-track">
