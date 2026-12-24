@@ -11,6 +11,7 @@ import {
   swapLocaleInPath,
 } from '~/lib/i18n';
 import {useBusiness, whatsappHref} from '~/lib/brand';
+import {WhatsAppButton} from '~/components/WhatsAppButton';
 import type {CartApiQueryFragment, HeaderQuery} from 'storefrontapi.generated';
 
 const HOME_PATH_RE = /^\/([a-z]{2}\/?)?$/;
@@ -144,6 +145,7 @@ export function Header({isLoggedIn, cart}: HeaderProps) {
           <LangToggle className="lb-lang-toggle--desktop" />
           <SearchToggle label={dict.nav.search} />
           <AccountLink isLoggedIn={isLoggedIn} label={dict.nav.account} />
+          <WhatsAppButton />
           <CartToggle cart={cart} label={dict.nav.cart} />
         </div>
       </div>

@@ -44,11 +44,11 @@ import {
 } from '~/lib/customizer-config';
 import type {CustomizerKind} from '~/lib/customizer-config';
 import {
-  PRINTS_OPTION,
   SURF_PRINTS,
-  WHITE_FRAME,
   chosenPrints,
+  isPicturesOption,
   isSurfPrints,
+  isWhiteFrame,
   printAttributes,
   printCount,
   withDefaultPrintOptions,
@@ -376,8 +376,10 @@ export default function Product() {
     ? printCount(selectedVariant?.selectedOptions)
     : 0;
   const prints = chosenPrints(printPicks, printsTotal);
-  const optionValue = (name: string) =>
-    selectedVariant?.selectedOptions.find((o) => o.name === name)?.value;
+  const picturesOption = productOptions.find((o) => isPicturesOption(o.name));
+  const picturesValue = picturesOption?.optionValues.find(
+    (v) => v.selected,
+  )?.name;
   const slotCount = customizerKind
     ? CUSTOMIZER_CONFIG[customizerKind].slotCount
     : printsTotal;
@@ -467,7 +469,7 @@ export default function Product() {
           <PrintsWall
             prints={prints}
             count={printsTotal}
-            white={optionValue(PRINTS_OPTION.frame) === WHITE_FRAME}
+            white={isWhiteFrame(selectedVariant?.selectedOptions)}
           />
         </div>
       ) : null}
@@ -484,10 +486,8 @@ export default function Product() {
         {isPrints ? (
           <>
             <ProductOptions
-              productOptions={productOptions.filter(
-                (o) => o.name === PRINTS_OPTION.pictures,
-              )}
-              headings={{[PRINTS_OPTION.pictures]: dict.prints.howMany}}
+              productOptions={picturesOption ? [picturesOption] : []}
+              heading={dict.prints.howMany}
             />
             {printsTotal < SURF_PRINTS.length ? (
               <PrintsPicker
@@ -498,7 +498,7 @@ export default function Product() {
             ) : null}
             <ProductOptions
               productOptions={productOptions.filter(
-                (o) => o.name !== PRINTS_OPTION.pictures,
+                (o) => o !== picturesOption,
               )}
             />
           </>
@@ -564,10 +564,7 @@ export default function Product() {
           colorHex={colorHex}
           colorName={
             colorValue || isPrints
-              ? translateOptionValue(
-                  dict,
-                  colorValue ?? optionValue(PRINTS_OPTION.pictures) ?? '',
-                )
+              ? translateOptionValue(dict, colorValue ?? picturesValue ?? '')
               : undefined
           }
           ready={ready}

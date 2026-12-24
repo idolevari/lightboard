@@ -23,6 +23,7 @@
 
 import type {SeoConfig, Storefront} from '@shopify/hydrogen';
 import type {Article, CollectionPage, WithContext} from 'schema-dts';
+import {isSurfPrints} from '~/lib/surf-prints';
 import {
   ALTERNATE_NAMES,
   BRAND_SUMMARY,
@@ -444,7 +445,11 @@ function productNodes(
       name: variants.length > 1 ? `${product.title} — ${label}` : product.title,
       sku: v.sku || undefined,
       color: color ? label : undefined,
-      image: v.image?.url ?? images[0],
+      // Surf Prints variants for 1 and 3 carry a neutral checkout photo (the
+      // buyer picks the pictures), so search gets the real product photo.
+      image: isSurfPrints(product.handle)
+        ? images[0]
+        : (v.image?.url ?? images[0]),
       brand,
       isVariantOf: {'@id': groupId},
       offers: {

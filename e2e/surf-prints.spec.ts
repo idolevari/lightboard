@@ -58,6 +58,7 @@ test('pick 3 pictures, white frame, and reach checkout', async ({page}) => {
       .first();
     await expect(line).toContainText(he.product.names['surf-prints']);
     await expect(line).toContainText('ואן, ים, גולש');
+    await expect(line.locator('.prints-wall.is-white img')).toHaveCount(3);
     await expect(line).toContainText('169');
 
     await drawer.getByRole('checkbox').check();
@@ -77,8 +78,9 @@ test('pick 3 pictures, white frame, and reach checkout', async ({page}) => {
 });
 
 test('one picture works like radio buttons', async ({page}) => {
-  await page.goto(`${PATH}?Pictures=1+picture&utm_source=instagram`);
+  await page.goto(`${PATH}?utm_source=instagram`);
   await waitForHydration(page);
+  await page.getByRole('radio', {name: values['1 picture']}).click();
   await expect(page.locator('.product-head')).toContainText('89');
   const picker = page.getByRole('radiogroup', {name: t.pickOne});
   await picker.getByRole('radio', {name: 'דקלים'}).click();

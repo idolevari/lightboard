@@ -4,7 +4,6 @@ import type {ReactNode} from 'react';
 import type {CartReturn} from '@shopify/hydrogen';
 import {Aside} from '~/components/Aside';
 import {AccessibilityMenu} from '~/components/AccessibilityMenu';
-import {WhatsAppButton} from '~/components/WhatsAppButton';
 import {Footer} from '~/components/Footer';
 import {Header, MobileMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
@@ -50,7 +49,9 @@ export function PageLayout({
           publicStoreDomain={publicStoreDomain}
         />
       )}
-      <main id="main" tabIndex={-1}>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
       <FloatingActions />
     </Aside.Provider>
@@ -58,8 +59,8 @@ export function PageLayout({
 }
 
 /**
- * WhatsApp + accessibility FABs, grouped in a labelled landmark so they are
- * reachable by landmark navigation (axe `region`). CSS hides the group while
+ * Accessibility button in a labelled landmark, so it is reachable by landmark
+ * navigation (axe `region`). CSS hides the group while
  * any drawer or the crop dialog is open so it never covers modal content.
  */
 function FloatingActions() {
@@ -71,7 +72,6 @@ function FloatingActions() {
       aria-label={dict.a11y?.quickActions}
     >
       <AccessibilityMenu />
-      <WhatsAppButton />
     </div>
   );
 }

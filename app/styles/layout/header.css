@@ -46,6 +46,8 @@
      account and language live in the burger drawer (MobileMenu). */
   .lb-nav-inner { gap: 8px; }
   .lb-nav-right, .lb-nav-left { gap: 8px; }
+  /* WhatsApp + cart: the tap areas touch, so the logo stays centered. */
+  .lb-nav-right { gap: 0; }
   .lb-nav-right .lb-icon-btn,
   .lb-nav-right .lb-lang-toggle--desktop { display: none; }
 }
@@ -173,6 +175,17 @@
 }
 .lb-icon-btn:hover { background: rgba(255,255,255,0.12); }
 .header.lb-nav.scrolled .lb-icon-btn:hover { background: rgba(11,58,74,0.08); }
+
+.lb-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 50%;
+}
+.lb-wa-btn img { display: block; width: 32px; height: 32px; transition: transform 0.15s ease; }
+.lb-wa-btn:hover img { transform: scale(1.08); }
 
 .lb-cart-btn {
   position: relative;

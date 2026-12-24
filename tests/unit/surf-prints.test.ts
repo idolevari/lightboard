@@ -3,6 +3,7 @@ import {
   PRINTS_ATTR,
   SURF_PRINTS,
   chosenPrints,
+  isWhiteFrame,
   printAttributes,
   printCount,
   printsFromAttributes,
@@ -11,21 +12,25 @@ import {
 } from '~/lib/surf-prints';
 
 const pictures = (value: string) => [{name: 'Pictures', value}];
+const hebrew = (value: string) => [{name: 'תמונות', value}];
 
 describe('withDefaultPrintOptions', () => {
   it('opens on the full set, even with ad tracking parameters', () => {
     const options = withDefaultPrintOptions([
       {name: 'utm_source', value: 'instagram'},
     ]);
+    expect(options).toContainEqual({name: 'תמונות', value: 'כל השש'});
+    expect(options).toContainEqual({name: 'מסגרת', value: 'עץ טבעי'});
     expect(options).toContainEqual({name: 'Pictures', value: '6 pictures'});
     expect(options).toContainEqual({name: 'Frame', value: 'Natural wood'});
   });
 
   it('keeps what the link asks for and fills in the rest', () => {
-    expect(withDefaultPrintOptions(pictures('1 picture'))).toEqual([
-      {name: 'Pictures', value: '1 picture'},
-      {name: 'Frame', value: 'Natural wood'},
-    ]);
+    const options = withDefaultPrintOptions(hebrew('תמונה אחת'));
+    expect(options.filter((o) => o.name === 'תמונות')).toEqual(
+      hebrew('תמונה אחת'),
+    );
+    expect(options).toContainEqual({name: 'מסגרת', value: 'עץ טבעי'});
   });
 });
 
@@ -34,12 +39,24 @@ describe('printCount', () => {
     expect(printCount(pictures('1 picture'))).toBe(1);
     expect(printCount(pictures('3 pictures'))).toBe(3);
     expect(printCount(pictures('6 pictures'))).toBe(6);
+    expect(printCount(hebrew('תמונה אחת'))).toBe(1);
+    expect(printCount(hebrew('3 תמונות'))).toBe(3);
+    expect(printCount(hebrew('כל השש'))).toBe(6);
   });
 
-  it('is 0 without a usable variant and never exceeds the pictures we have', () => {
+  it('is 0 for a value it does not know', () => {
     expect(printCount(undefined)).toBe(0);
     expect(printCount(pictures('all'))).toBe(0);
-    expect(printCount(pictures('60 pictures'))).toBe(SURF_PRINTS.length);
+    expect(printCount(pictures('constructor'))).toBe(0);
+  });
+});
+
+describe('isWhiteFrame', () => {
+  it('knows the frame in both languages', () => {
+    expect(isWhiteFrame([{name: 'מסגרת', value: 'לבן'}])).toBe(true);
+    expect(isWhiteFrame([{name: 'Frame', value: 'White'}])).toBe(true);
+    expect(isWhiteFrame([{name: 'מסגרת', value: 'עץ טבעי'}])).toBe(false);
+    expect(isWhiteFrame(undefined)).toBe(false);
   });
 });
 
@@ -73,12 +90,13 @@ describe('what goes on the order', () => {
   it('lists the names for the studio and the ids for the cart', () => {
     const picks = chosenPrints(['van', 'ocean', 'palms'], 3);
     expect(printAttributes(picks, 3, 'he')).toEqual([
-      {key: PRINTS_ATTR.names, value: 'ואן, ים, דקלים'},
+      {key: 'נבחרו', value: 'ואן, ים, דקלים'},
       {key: PRINTS_ATTR.ids, value: 'van,ocean,palms'},
     ]);
-    expect(printAttributes(picks, 3, 'en')?.[0].value).toBe(
-      'Van, Ocean, Palm trees',
-    );
+    expect(printAttributes(picks, 3, 'en')?.[0]).toEqual({
+      key: 'Prints',
+      value: 'Van, Ocean, Palm trees',
+    });
   });
 
   it('the full set includes every picture without picking', () => {
