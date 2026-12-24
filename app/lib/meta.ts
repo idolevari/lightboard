@@ -89,10 +89,11 @@ export function productSeoCopy(
   },
   price: PriceLike,
   locale: Locale,
-  kind: CustomizerKind | null = 'lightboard',
+  kind: CustomizerKind | 'prints' | null = 'lightboard',
 ): SeoCopy {
   const p = formatPrice(price);
   if (kind === 'printboard') return printboardSeoCopy(product, p, locale);
+  if (kind === 'prints') return printsSeoCopy(product, locale);
   if (locale === 'en') {
     const offer = [p, FREE_SHIPPING ? 'free shipping in Israel' : null]
       .filter(Boolean)
@@ -124,6 +125,31 @@ export function productSeoCopy(
       ]
         .filter(Boolean)
         .join(' '),
+  };
+}
+
+/**
+ * Surf Prints: framed 20×30 cm pictures. No price here: it depends on how
+ * many pictures the buyer takes.
+ */
+function printsSeoCopy(
+  product: {
+    seo?: {title?: string | null; description?: string | null} | null;
+  },
+  locale: Locale,
+): SeoCopy {
+  if (locale === 'en') {
+    return {
+      title: 'Framed Surf Prints for Your Wall | Gift for Surfers',
+      description: `Surf, ocean and palm tree pictures, 20×30 cm, in a natural or white wooden frame. One picture, 3 or a set of 6.${FREE_SHIPPING ? ' Free shipping in Israel.' : ''}`,
+    };
+  }
+  return {
+    title:
+      product.seo?.title?.trim() || 'הדפסי גלישה ממוסגרים לקיר | מתנה לגולשים',
+    description:
+      product.seo?.description?.trim() ||
+      `תמונות גלישה, ים ודקלים בגודל 20×30 ס״מ, במסגרת עץ טבעי או לבן. תמונה אחת, 3 או סט של 6.${FREE_SHIPPING ? ' משלוח חינם לכל הארץ.' : ''}`,
   };
 }
 

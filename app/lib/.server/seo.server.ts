@@ -375,8 +375,7 @@ function faqNode(faqs: Array<SiteGraphFaq>, locale: Locale) {
 /** Localized display name for a Shopify option value (e.g. Light Blue → תכלת). */
 export function optionValueLabel(value: string, locale: Locale): string {
   const map = getDictionary(locale).product?.optionValues as
-    | Record<string, string>
-    | undefined;
+    Record<string, string> | undefined;
   return map?.[value] ?? value;
 }
 
@@ -428,7 +427,11 @@ function productNodes(
 
   const variantNodes = variants.map((v) => {
     const color = v.selectedOptions.find((o) => /colou?r|צבע/i.test(o.name));
-    const label = color ? optionValueLabel(color.value, locale) : v.title;
+    const label = color
+      ? optionValueLabel(color.value, locale)
+      : v.selectedOptions
+          .map((o) => optionValueLabel(o.value, locale))
+          .join(', ');
     const query = v.selectedOptions
       .filter((o) => o.name !== 'Title')
       .map(

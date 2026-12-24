@@ -18,6 +18,11 @@ import {BoardThumb} from '~/components/PhotoCustomizer/PrintboardPreview';
 import {LINE_ATTR} from '~/lib/customizer-config';
 import {withParams} from '~/lib/photos';
 import {findPreset, presetLabel} from '~/lib/printboard-presets';
+import {
+  printNames,
+  printUrl as surfPrintUrl,
+  printsFromAttributes,
+} from '~/lib/surf-prints';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment | CartReturn>;
 
@@ -86,6 +91,8 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
   const lineItemChildren = childrenMap[id];
   const childrenLabelId = `cart-line-children-${id}`;
   const photoUrls = getLinePhotoUrls(attributes);
+  const prints = printsFromAttributes(attributes);
+  const names = dict.product.names as Record<string, string> | undefined;
   // One print photo = a Printboard line: board-shaped thumb + design name.
   const printUrl = photoUrls?.length === 1 ? photoUrls[0] : null;
   const designId = attrValue(attributes, LINE_ATTR.designId);
@@ -112,6 +119,14 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
                 .join(' – ')}
             />
           </div>
+        ) : prints.length === 1 ? (
+          // The variant photo shows one fixed picture; show the chosen one.
+          <img
+            className="cart-line-image cart-line-image--print"
+            src={surfPrintUrl(prints[0], 240)}
+            alt={title}
+            loading="lazy"
+          />
         ) : (
           image && (
             <Image
@@ -141,7 +156,7 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
                 {printUrl && dict.printboard?.title ? (
                   dict.printboard.title
                 ) : (
-                  <AutoLang text={product.title} />
+                  <AutoLang text={names?.[product.handle] ?? product.title} />
                 )}
               </strong>
             </p>
@@ -164,6 +179,22 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
                 </li>
               ))}
           </ul>
+          {prints.length > 0 ? (
+            <div className="cart-line-photos">
+              <div className="cart-line-prints" aria-hidden="true">
+                {prints.map((p) => (
+                  <img
+                    key={p.id}
+                    src={surfPrintUrl(p, 120)}
+                    alt=""
+                    className="cart-line-photos__thumb is-print"
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+              <p className="cart-line-design">{printNames(prints, locale)}</p>
+            </div>
+          ) : null}
           {printUrl ? (
             <div className="cart-line-photos">
               <p className="cart-line-design">

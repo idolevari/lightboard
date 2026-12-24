@@ -14,6 +14,8 @@ export function ProductHead({
   isPrint,
   price,
   compareAtPrice,
+  note,
+  uspIcons,
 }: {
   /** Sanitized `marketing.headline_*` HTML, when the merchant set one. */
   headlineHtml?: string | null;
@@ -21,11 +23,15 @@ export function ProductHead({
   isPrint: boolean;
   price: PriceProps['price'];
   compareAtPrice: PriceProps['compareAtPrice'];
+  /** One plain line under the price (size, what's included). */
+  note?: string;
+  /** Limit the USPs to these icons when not all of them fit the product. */
+  uspIcons?: ReadonlyArray<string>;
 }) {
   const {dict} = useI18n();
-  const usps = (
-    (dict.usp?.items ?? []) as Array<{icon: string; label: string}>
-  ).slice(0, 3);
+  const usps = ((dict.usp?.items ?? []) as Array<{icon: string; label: string}>)
+    .filter((u) => !uspIcons || uspIcons.includes(u.icon))
+    .slice(0, 3);
   return (
     <header className="product-head">
       {headlineHtml ? (
@@ -48,6 +54,7 @@ export function ProductHead({
       <div className="pdp-price">
         <ProductPrice price={price} compareAtPrice={compareAtPrice} display />
       </div>
+      {note ? <p className="pdp-note">{note}</p> : null}
       {usps.length > 0 ? (
         <ul className="pdp-usps" role="list">
           {usps.map((u) => (

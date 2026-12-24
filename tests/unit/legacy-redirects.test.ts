@@ -19,6 +19,13 @@ describe('legacyRedirect', () => {
     expect(res?.headers.get('Cache-Control')).toBe('public, max-age=86400');
   });
 
+  it('sends the old Surf Prints page to the new one', () => {
+    expect(PENDING_PRODUCTS.has('surf-prints')).toBe(false);
+    expect(target('/product/surf-prints/')).toBe(
+      `${ORIGIN}/products/surf-prints`,
+    );
+  });
+
   it('maps old shop, account and content pages to their new homes', () => {
     expect(target('/shop')).toBe(`${ORIGIN}/collections/all`);
     expect(target('/checkout/')).toBe(`${ORIGIN}/cart`);
@@ -53,8 +60,8 @@ describe('legacyRedirect', () => {
   });
 
   it('sends pending and unknown product slugs to the catalogue', () => {
-    expect(PENDING_PRODUCTS.has('surf-prints')).toBe(true);
-    expect(target('/product/surf-prints/')).toBe(`${ORIGIN}/collections/all`);
+    expect(PENDING_PRODUCTS.has('shaka-hand')).toBe(true);
+    expect(target('/product/shaka-hand/')).toBe(`${ORIGIN}/collections/all`);
     expect(target(`/product/${encodeURIComponent('מתלה-סקייטבורד')}`)).toBe(
       `${ORIGIN}/collections/all`,
     );

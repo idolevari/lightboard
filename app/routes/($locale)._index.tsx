@@ -6,6 +6,7 @@ import {absoluteUrl, simpleSeo} from '~/lib/.server/seo.server';
 import {toHomeProductCard} from '~/lib/.server/home.server';
 import {metaLocale, routeMeta} from '~/lib/seo-urls';
 import {homeSeoCopy} from '~/lib/meta';
+import {SURF_PRINTS_HANDLE} from '~/lib/surf-prints';
 import {
   extractHeroSection,
   extractHeroSlides,
@@ -30,6 +31,7 @@ import {RouteError} from '~/components/RouteError';
 import {Hero} from '~/components/home/Hero';
 import {
   FeaturedPrintboard,
+  FeaturedPrints,
   FeaturedProduct,
 } from '~/components/home/FeaturedProduct';
 import {UspStrip} from '~/components/home/UspStrip';
@@ -42,7 +44,7 @@ import type {Route} from './+types/($locale)._index';
 export const meta: Route.MetaFunction = ({data, matches}) =>
   routeMeta({matches, data, overrides: homeSeoCopy(metaLocale(matches))});
 
-/** Second product block on the homepage, fetched by handle (it's unlisted). */
+/** Product blocks below the featured one are fetched by handle. */
 const HOME_PRINTBOARD_HANDLE = 'printboard';
 
 /**
@@ -74,6 +76,7 @@ export async function loader(args: Route.LoaderArgs) {
     return {
       featuredProduct: null as HomeProductCard | null,
       printboard: null as HomeProductCard | null,
+      prints: null as HomeProductCard | null,
       faqs: Promise.resolve(
         null,
       ) as Promise<SimpleMetaobjectQueryResponse | null>,
@@ -95,7 +98,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const locale = detectLocaleFromRequest(request);
   const dict = getDictionary(locale);
   const {storefront} = context;
-  const [productData, printboardData, heroData, homepageData] =
+  const [productData, printboardData, printsData, heroData, homepageData] =
     await Promise.all([
       storefront
         .query(FEATURED_PRODUCT_QUERY, {cache: storefront.CacheShort()})
@@ -108,6 +111,15 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
         .query(HOME_PRODUCT_BY_HANDLE_QUERY, {
           cache: merchantContentCache(storefront),
           variables: {handle: HOME_PRINTBOARD_HANDLE},
+        })
+        .catch((error) => {
+          console.error(error);
+          return null;
+        }),
+      storefront
+        .query(HOME_PRODUCT_BY_HANDLE_QUERY, {
+          cache: merchantContentCache(storefront),
+          variables: {handle: SURF_PRINTS_HANDLE},
         })
         .catch((error) => {
           console.error(error);
@@ -152,6 +164,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   return {
     featuredProduct,
     printboard,
+    prints: toHomeProductCard(printsData?.product),
     heroSlides: extractHeroSlides(heroData?.metaobjects?.nodes),
     hero: extractHeroSection(homepageData?.shop?.hero?.reference, locale),
     story: extractStorySection(homepageData?.shop?.story?.reference, locale),
@@ -204,6 +217,7 @@ export default function Homepage() {
         ctaLabel={data.dict.featured.ctaPrimary}
       />
       <FeaturedPrintboard product={data.printboard} />
+      <FeaturedPrints product={data.prints} />
       <UspStrip />
       <CustomerWalls />
       <Story content={data.story} />

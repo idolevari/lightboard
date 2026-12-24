@@ -47,6 +47,27 @@ export function Price({
   return <bdi className={className}>{text}</bdi>;
 }
 
+/** Lowest price of a product, as "from ₪89" when its variants differ. */
+export function FromPrice({
+  range,
+}: {
+  range: {minVariantPrice: MoneyLike; maxVariantPrice?: MoneyLike | null};
+}) {
+  const {dict} = useI18n();
+  const {minVariantPrice: min, maxVariantPrice: max} = range;
+  if (!max || Number(max.amount) <= Number(min.amount)) {
+    return <Price data={min} />;
+  }
+  const [before, after] = dict.product.priceFrom.split('{price}');
+  return (
+    <>
+      {before}
+      <Price data={min} />
+      {after}
+    </>
+  );
+}
+
 /**
  * Display-size price: same Intl formatting as `formatMoney`, but the
  * currency symbol gets its own span so it can be set small and warm

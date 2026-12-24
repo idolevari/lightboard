@@ -40,7 +40,10 @@ type LlmsProduct = {
   vendor?: string | null;
   tags: Array<string>;
   availableForSale: boolean;
-  priceRange: {minVariantPrice: {amount: string; currencyCode: string}};
+  priceRange: {
+    minVariantPrice: {amount: string; currencyCode: string};
+    maxVariantPrice?: {amount: string; currencyCode: string};
+  };
   options: Array<{name: string; optionValues: Array<{name: string}>}>;
   descriptionHe?: {value?: string | null} | null;
   descriptionEn?: {value?: string | null} | null;
@@ -149,9 +152,14 @@ function productFacts(data: LlmsData, product: LlmsProduct): Array<string> {
   const he = colors(product, 'he');
   const en = colors(product, 'en');
   const personalized = isPersonalized(product.tags);
+  const max = product.priceRange.maxVariantPrice;
+  const priceText =
+    max && Number(max.amount) > amount
+      ? `${formatPrice(price)} to ${formatPrice(max)}, depending on the option`
+      : formatPrice(price);
   return [
     `- Product: ${product.title}${brandName(product.vendor) === product.title ? '' : ` by ${brandName(product.vendor)}`}`,
-    `- Price: ${formatPrice(price)} (${price.currencyCode}, VAT included)${product.availableForSale ? '' : ' (currently sold out)'}`,
+    `- Price: ${priceText} (${price.currencyCode}, VAT included)${product.availableForSale ? '' : ' (currently sold out)'}`,
     en && `- Colours: ${en}`,
     he && `- צבעים: ${he}`,
     `- ${shippingLine(data, amount, 'en')}`,
@@ -209,7 +217,7 @@ export function renderLlmsTxt(data: LlmsData): string {
     '',
     '## Shop',
     ...products.flatMap((p) => [
-      `- [${p.title} (Hebrew)](${absoluteUrl(`/products/${p.handle}`, 'he')}): product page, price, colours, photo upload`,
+      `- [${p.title} (Hebrew)](${absoluteUrl(`/products/${p.handle}`, 'he')}): product page, price, options${isPersonalized(p.tags) ? ', photo upload' : ''}`,
       `- [${p.title} (English)](${absoluteUrl(`/products/${p.handle}`, 'en')})`,
     ]),
     `- [All products](${SITE_URL}/collections/all)`,
@@ -344,7 +352,10 @@ const LLMS_QUERY = `#graphql
         vendor
         tags
         availableForSale
-        priceRange { minVariantPrice { amount currencyCode } }
+        priceRange {
+          minVariantPrice { amount currencyCode }
+          maxVariantPrice { amount currencyCode }
+        }
         options { name optionValues { name } }
         descriptionHe: metafield(namespace: "marketing", key: "description_he") { value }
         descriptionEn: metafield(namespace: "marketing", key: "description_en") { value }

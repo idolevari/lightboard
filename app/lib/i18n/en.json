@@ -63,6 +63,11 @@
       "eyebrow": "— New from the studio",
       "description": "A wooden board with your photo printed straight on the wood, so the grain still breathes through it. Pick one of our designs or upload your own photo.",
       "cta": "Design your Printboard"
+    },
+    "prints": {
+      "eyebrow": "— New in the shop",
+      "description": "Ocean, palm trees, surfboards and one van, in a natural or white wooden frame. Take all six and fill a wall, or pick the ones you like best.",
+      "cta": "Choose your pictures"
     }
   },
   "faq": {
@@ -75,7 +80,9 @@
     "addToCart": "Add to cart",
     "soldOut": "Sold out for now",
     "optionLabels": {},
-    "optionValues": {},
+    "optionValues": {
+      "6 pictures": "All six"
+    },
     "priceLabel": "Price",
     "specsTitle": "Specs",
     "inYourHome": {
@@ -87,12 +94,15 @@
     "choosePhotos": "Choose photos",
     "names": {
       "lightboard": "Lightboard",
-      "printboard": "Printboard"
+      "printboard": "Printboard",
+      "surf-prints": "Surf Prints"
     },
     "taglines": {
       "lightboard": "A lit wall surfboard with three photos",
-      "printboard": "A wooden board with your photo printed on it"
-    }
+      "printboard": "A wooden board with your photo printed on it",
+      "surf-prints": "Framed pictures: one, three or a set of six"
+    },
+    "priceFrom": "From {price}"
   },
   "photoCustomizer": {
     "heading": "Your photos",
@@ -126,7 +136,7 @@
       "cannotEdit": "This photo can't be edited. Pick a new one.",
       "uploadFailed": "Upload failed. Check your connection and try again."
     },
-    "progress": "{n}/3 photos",
+    "progress": "{n}/{total} photos",
     "needPhotos": "Choose {n} more photos to continue",
     "needOnePhoto": "Choose 1 more photo to continue",
     "needApprove": "Approve your photos to continue",
@@ -211,9 +221,10 @@
     "indexMeta": "Lightboard | Collections",
     "collectionMetaSuffix": "Collection",
     "shopTitle": "Shop",
-    "shopIntro": "Handmade surfboards for your wall, with your photos. Free shipping across Israel.",
-    "shopMeta": "Handmade wall surfboards with your photos: the lit Lightboard and the wood-printed Printboard. Free shipping across Israel.",
-    "shopCta": "Personalize →"
+    "shopIntro": "Handmade wall surfboards and framed surf prints. Free shipping across Israel.",
+    "shopMeta": "Handmade wall surfboards with your photos, and framed surf prints for your wall: Lightboard, Printboard and a set of beach pictures. Free shipping across Israel.",
+    "shopCta": "Personalize →",
+    "shopCtaPrints": "Choose pictures →"
   },
   "blogs": {
     "indexTitle": "Journal",
@@ -434,5 +445,24 @@
       "caption": "Every Printboard is printed straight on the wood, so the grain still breathes through the photo."
     },
     "chooseDesign": "Choose a design"
+  },
+  "prints": {
+    "howMany": "How many pictures?",
+    "pick": "Pick {n} pictures",
+    "pickOne": "Pick a picture",
+    "picked": "{n} of {total} picked",
+    "note": "20×30 cm, framed and ready to hang",
+    "wallLabel": "Preview of the pictures on a wall",
+    "wallEmpty": "Empty frames on a wall. Pick pictures to see them here",
+    "specs": [
+      {
+        "label": "Size of each picture",
+        "value": "20×30 cm"
+      },
+      {
+        "label": "Frame",
+        "value": "Wood, natural or white"
+      }
+    ]
   }
 }

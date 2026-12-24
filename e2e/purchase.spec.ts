@@ -53,7 +53,9 @@ test('buy a Lightboard up to the checkout redirect', async ({
       name: fill(t.needPhotos, {n: 3}),
     });
     await expect(pending).toBeVisible();
-    await expect(pending).toHaveAccessibleDescription(fill(t.progress, {n: 0}));
+    await expect(pending).toHaveAccessibleDescription(
+      fill(t.progress, {n: 0, total: 3}),
+    );
     await expect(
       buy.getByRole('button', {name: new RegExp(he.product.addToCart)}),
     ).toHaveCount(0);

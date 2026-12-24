@@ -111,6 +111,7 @@ button.atc-btn:disabled { background: var(--cream-3); color: var(--ink-soft); cu
 }
 .price-display .num { font-size: 46px; line-height: 1; letter-spacing: -0.02em; }
 .price-display .cur { font-size: 21px; line-height: 1; margin-top: 4px; color: var(--sunset-ink); }
+.pdp-note { margin: 10px 0 0; font-size: 17px; color: var(--ink); }
 .pdp-usps {
   list-style: none;
   margin: 18px 0 0;
