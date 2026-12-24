@@ -1,0 +1,119 @@
+/*
+ * Surf Prints product page: framed preview on the wall, quantity buttons
+ * with prices, and the picture picker.
+ */
+
+.product--prints { grid-template-areas: "media" "head" "variant" "buy" "specs" "desc" "home"; }
+@media (min-width: 45em) {
+  .product--prints {
+    grid-template-areas:
+      "media head"
+      "media variant"
+      "media buy"
+      "media specs"
+      "media desc"
+      "home home";
+  }
+}
+
+/* ---------- The wall ---------- */
+.prints-wall {
+  display: grid;
+  place-content: center;
+  gap: clamp(12px, 3.4vw, 20px);
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(118deg, #efe8dc, #e8dfd0 45%, #ddd1be);
+}
+.prints-wall--6 { grid-template-columns: repeat(3, 25%); }
+.prints-wall--3 { grid-template-columns: repeat(3, 27.5%); }
+.prints-wall--1 { grid-template-columns: 52%; }
+.prints-frame {
+  aspect-ratio: 2 / 3;
+  padding: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(92deg, #b98a57 0 1px, #c89a66 1px 3px, #c0915d 3px 4px, #cda06c 4px 6px);
+  box-shadow: 0 1px 2px rgba(58, 42, 26, 0.35), 5px 10px 16px rgba(58, 42, 26, 0.24);
+}
+.prints-wall--1 .prints-frame { padding: 8px; }
+.prints-wall.is-white .prints-frame { background: #fffefb; }
+.prints-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prints-frame.is-empty::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--cream);
+  box-shadow: inset 2px 3px 6px rgba(58, 42, 26, 0.25);
+}
+@media (max-width: 44.99em) {
+  /* Edge to edge on phones, right under the header. */
+  main:not(.coming-soon-content) > .product--prints:first-child { padding-top: 68px; /* the phone header */ }
+  .product--prints .product-media { margin-inline: calc(var(--container-px) * -1); }
+}
+@media (min-width: 45em) {
+  .prints-wall { border-radius: 18px; position: sticky; top: 100px; }
+}
+
+/* Quantity → picker → frame, evenly spaced (they share one grid area). */
+.product--prints .product-variant { display: grid; gap: 26px; }
+
+/* ---------- Options as equal buttons, price under the quantity ---------- */
+.product--prints .feat3-swatches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.product--prints .feat3-swatch {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 12px;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.product--prints .feat3-swatch.on { border-color: var(--ink); background: var(--white); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+.option-price { font-family: var(--serif); font-size: 15px; font-weight: 400; }
+
+/* ---------- Picker ---------- */
+.prints-picker { scroll-margin-top: 90px; }
+.prints-picker__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.prints-picker__head h2 { margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.prints-picker__head p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.prints-picker__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.prints-pick {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform var(--dur-tap) var(--ease-pop);
+}
+.prints-pick img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.prints-pick:active { transform: scale(0.96); }
+.prints-pick.on { box-shadow: 0 0 0 2px var(--cream), 0 0 0 4.5px var(--ink); }
+.prints-pick__check {
+  position: absolute;
+  inset-inline-end: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prints-pick:focus-visible { outline: 3px solid var(--teal-ink); outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) {
+  .prints-pick, .prints-pick:active { transition: none; transform: none; }
+}
+
+/* ---------- Cart line ---------- */
+.cart-line-photos__thumb.is-print { aspect-ratio: 2 / 3; width: 30px !important; height: auto !important; border-radius: 2px; }
+.cart-line-prints { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.cart-line-image--print { width: 100px; height: 100px; object-fit: cover; object-position: 50% 75%; }

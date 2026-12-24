@@ -15,6 +15,7 @@ const HOME_PRODUCT_CARD_FRAGMENT = `#graphql
     handle
     priceRange {
       minVariantPrice { amount currencyCode }
+      maxVariantPrice { amount currencyCode }
     }
     featuredImage { id url altText width height }
     images(first: 12) {

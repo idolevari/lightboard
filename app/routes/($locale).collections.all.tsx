@@ -2,23 +2,23 @@ import {Link, useLoaderData} from 'react-router';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
-import {Price} from '~/components/ProductPrice';
+import {FromPrice} from '~/components/ProductPrice';
 import {useI18n} from '~/lib/useI18n';
 import {detectLocaleFromRequest, getDictionary} from '~/lib/i18n';
 import {absoluteUrl, collectionSeo} from '~/lib/.server/seo.server';
 import {routeMeta} from '~/lib/seo-urls';
 import {JsonLd} from '~/components/JsonLd';
 import {RouteError} from '~/components/RouteError';
+import {SURF_PRINTS_HANDLE, isSurfPrints} from '~/lib/surf-prints';
 import type {Route} from './+types/($locale).collections.all';
 
 /**
  * Products that must show in the shop even before Storefront lists them.
- * The Printboard is UNLISTED in Shopify for now, so the catalog query
- * doesn't return it; we fetch it by handle and append it on the first page.
- * Once the owner lists it, the catalog includes it and the handle dedupe
- * below makes this a no-op (then this list can be emptied).
+ * A product that is UNLISTED in Shopify isn't returned by the catalog query,
+ * so we fetch these by handle and append them on the first page. Once one is
+ * listed, the handle dedupe below makes its entry a no-op.
  */
-const ALWAYS_LISTED_HANDLES = ['printboard'] as const;
+const ALWAYS_LISTED_HANDLES = ['printboard', SURF_PRINTS_HANDLE] as const;
 
 export const meta: Route.MetaFunction = ({data, matches}) =>
   routeMeta({matches, data});
@@ -152,10 +152,12 @@ function ShopCard({
         {tagline ? <p className="shop-card__tagline">{tagline}</p> : null}
         <div className="shop-card__foot">
           <span className="shop-card__price">
-            <Price data={product.priceRange.minVariantPrice} />
+            <FromPrice range={product.priceRange} />
           </span>
           <span className="shop-card__cta" aria-hidden="true">
-            {dict.collections.shopCta}
+            {isSurfPrints(product.handle)
+              ? dict.collections.shopCtaPrints
+              : dict.collections.shopCta}
           </span>
         </div>
       </div>

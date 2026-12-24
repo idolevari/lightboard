@@ -21,22 +21,32 @@ import {
  */
 export function ProductOptions({
   productOptions,
+  headings,
 }: {
   productOptions: MappedProductOptions[];
+  /** Heading per option name, where the plain translated name isn't enough. */
+  headings?: Record<string, string>;
 }) {
   const navigate = useNavigate();
-  const {dict, to} = useI18n();
+  const {dict, to, locale} = useI18n();
 
   return (
     <div className="product-form">
       {productOptions.map((option) => {
         if (option.optionValues.length === 1) return null;
 
+        // Show the price on each button only when this option changes it.
+        const amounts = new Set(
+          option.optionValues.map((v) => v.variant?.price?.amount),
+        );
         const headId = `option-${option.name.replace(/\W+/g, '-')}`;
         return (
           <div className="product-options" key={option.name}>
             <div className="feat3-picker-head" id={headId}>
-              <span>{translateOptionName(dict, option.name)}</span>
+              <span>
+                {headings?.[option.name] ??
+                  translateOptionName(dict, option.name)}
+              </span>
             </div>
             <div
               className="feat3-swatches"
@@ -72,6 +82,11 @@ export function ProductOptions({
                       </span>
                     ) : null}
                     <span>{displayName}</span>
+                    {amounts.size > 1 ? (
+                      <bdi className="option-price">
+                        {formatMoney(value.variant?.price, locale)}
+                      </bdi>
+                    ) : null}
                   </>
                 );
 
@@ -136,6 +151,8 @@ type ProductCartActionProps = {
   kind?: CustomizerKind | null;
   /** Scroll/focus the customizer — used while photos are still missing. */
   onNeedPhotos?: () => void;
+  /** Jump to the button once it becomes active (after approving photos). */
+  focusOnReady?: boolean;
 };
 
 export const PHOTO_SLOTS = 3;
@@ -159,6 +176,7 @@ export function ProductCartAction({
   slotCount = PHOTO_SLOTS,
   kind = null,
   onNeedPhotos,
+  focusOnReady = true,
 }: ProductCartActionProps) {
   const {open} = useAside();
   const {dict, to, locale} = useI18n();
@@ -170,7 +188,7 @@ export function ProductCartAction({
   // Photos just got approved → bring the CTA into view and focus it.
   const prevReady = useRef(ready);
   useEffect(() => {
-    if (ready && !prevReady.current && buttonRef.current) {
+    if (focusOnReady && ready && !prevReady.current && buttonRef.current) {
       const reduce = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches;
@@ -181,7 +199,7 @@ export function ProductCartAction({
       buttonRef.current.focus({preventScroll: true});
     }
     prevReady.current = ready;
-  }, [ready]);
+  }, [ready, focusOnReady]);
 
   if (isEditing && editLineId) {
     return (
@@ -243,7 +261,9 @@ export function ProductCartAction({
               <span key={i} className={i < photosFilled ? 'on' : ''} />
             ))}
           </span>
-          {t.progress.replace('{n}', String(photosFilled))}
+          {t.progress
+            .replace('{n}', String(photosFilled))
+            .replace('{total}', String(slotCount))}
         </p>
       </div>
     );

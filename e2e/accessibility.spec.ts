@@ -54,6 +54,15 @@ test('printboard page has no serious accessibility violations', async ({
   await expectNoSeriousViolations(page, 'printboard');
 });
 
+test('surf prints page has no serious accessibility violations', async ({
+  page,
+}) => {
+  await page.goto('/products/surf-prints?Pictures=3+pictures');
+  await waitForHydration(page);
+  await page.locator('.prints-pick').first().click();
+  await expectNoSeriousViolations(page, 'surf-prints');
+});
+
 test('shop grid has no serious accessibility violations', async ({page}) => {
   await page.goto('/collections/all');
   await waitForHydration(page);

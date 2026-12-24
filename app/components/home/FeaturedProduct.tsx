@@ -215,6 +215,10 @@ export function FeaturedProduct({
             <BuyBar
               price={product.priceRange?.minVariantPrice?.amount}
               currencyCode={product.priceRange?.minVariantPrice?.currencyCode}
+              from={
+                Number(product.priceRange?.maxVariantPrice?.amount) >
+                Number(product.priceRange?.minVariantPrice?.amount)
+              }
               note={shipNote}
               ctaPrimary={ctaLabel}
               handle={product.handle}
@@ -259,9 +263,35 @@ export function FeaturedPrintboard({
   );
 }
 
+/** Surf Prints block: framed pictures, copy from i18n like the Printboard. */
+export function FeaturedPrints({product}: {product: HomeProductCard | null}) {
+  const {dict} = useI18n();
+  if (!product) return null;
+  const copy = dict.featured.prints;
+  return (
+    <FeaturedProduct
+      product={product}
+      sectionId="featured-prints"
+      ctaLabel={copy.cta}
+      fallback={{
+        eyebrow: copy.eyebrow,
+        description: copy.description,
+        specs: dict.prints.specs.map((spec, i) => ({
+          id: `prints-spec-${i}`,
+          k: spec.label,
+          v: spec.value,
+          position: i,
+        })),
+      }}
+    />
+  );
+}
+
 type BuyBarProps = {
   price?: string | null;
   currencyCode?: string | null;
+  /** The variants differ in price, so this is the lowest one. */
+  from?: boolean;
   note?: string;
   ctaPrimary: string;
   handle: string;
@@ -271,12 +301,13 @@ type BuyBarProps = {
 function BuyBar({
   price,
   currencyCode,
+  from = false,
   note,
   ctaPrimary,
   handle,
   variantColor,
 }: BuyBarProps) {
-  const {to} = useI18n();
+  const {dict, to} = useI18n();
   const base = to(`/products/${handle}`);
   const href = variantColor
     ? `${base}?Color=${encodeURIComponent(variantColor)}`
@@ -286,6 +317,11 @@ function BuyBar({
     <div className="feat3-buy">
       {amount != null && (
         <div className="feat3-price">
+          {from ? (
+            <span className="from">
+              {dict.product.priceFrom.replace('{price}', '')}
+            </span>
+          ) : null}
           <span className="cur">{currencySymbol(currencyCode)}</span>
           <span className="num">{amount}</span>
           {note && (

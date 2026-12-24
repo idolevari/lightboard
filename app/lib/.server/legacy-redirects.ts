@@ -16,6 +16,7 @@
 const PAGES: Record<string, string> = {
   // Products already on Shopify
   '/product/lightboard': '/products/lightboard',
+  '/product/surf-prints': '/products/surf-prints',
   // Shop and account
   '/shop': '/collections/all',
   '/checkout': '/cart',
@@ -47,7 +48,6 @@ const PAGES: Record<string, string> = {
  *  (as does any other /product/<slug>); listed so migration can be tracked. */
 export const PENDING_PRODUCTS: ReadonlySet<string> = new Set([
   'picprint-square',
-  'surf-prints',
   'fairy-lights',
   'wooden-surfboard',
   'פיתוח-תמונות-פולארויד',

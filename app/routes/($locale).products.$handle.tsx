@@ -18,6 +18,11 @@ import {PhotoCustomizer} from '~/components/PhotoCustomizer/PhotoCustomizer';
 import {StickyBuyBar} from '~/components/StickyBuyBar';
 import {ProductHead} from '~/components/product/ProductHead';
 import {ProductSpecs} from '~/components/product/ProductSpecs';
+import {
+  PRINTS_PICKER_ID,
+  PrintsPicker,
+  PrintsWall,
+} from '~/components/product/SurfPrints';
 import {InYourHome, PrintboardOnTheWall} from '~/components/product/InYourHome';
 import type {PhotoCustomizerInitialState} from '~/components/PhotoCustomizer/PhotoCustomizer';
 import {redirectIfHandleIsLocalized} from '~/lib/.server/redirect.server';
@@ -38,9 +43,22 @@ import {
   customizerKindForTags,
 } from '~/lib/customizer-config';
 import type {CustomizerKind} from '~/lib/customizer-config';
+import {
+  PRINTS_OPTION,
+  SURF_PRINTS,
+  WHITE_FRAME,
+  chosenPrints,
+  isSurfPrints,
+  printAttributes,
+  printCount,
+  withDefaultPrintOptions,
+} from '~/lib/surf-prints';
 import type {Route} from './+types/($locale).products.$handle';
 
 const CUSTOMIZER_ID = 'customizer';
+
+/** USPs that hold for the prints (they aren't made from the buyer's photos). */
+const PRINTS_USPS = ['van', 'sun'];
 
 type CartLineAttribute = {key: string; value?: string | null};
 
@@ -55,7 +73,7 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       product,
       price,
       metaLocale(matches),
-      data.customizerKind,
+      isSurfPrints(product.handle) ? 'prints' : data.customizerKind,
     ),
     ogType: 'product',
     extra: price
@@ -94,11 +112,15 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   const url = new URL(request.url);
   const editLineId = url.searchParams.get('editLineId');
+  const requestedOptions = getSelectedProductOptions(request);
+  const selectedOptions = isSurfPrints(handle)
+    ? withDefaultPrintOptions(requestedOptions)
+    : requestedOptions;
 
   const [{product}, cartData] = await Promise.all([
     storefront.query(PRODUCT_QUERY, {
       cache: storefront.CacheShort(),
-      variables: {handle, selectedOptions: getSelectedProductOptions(request)},
+      variables: {handle, selectedOptions},
     }),
     editLineId ? cart.get() : Promise.resolve(null),
   ]);
@@ -330,9 +352,7 @@ export default function Product() {
     jsonLd,
   } = useLoaderData<typeof loader>();
   const isPrint = customizerKind === 'printboard';
-  const slotCount = customizerKind
-    ? CUSTOMIZER_CONFIG[customizerKind].slotCount
-    : 0;
+  const isPrints = isSurfPrints(product.handle);
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -350,6 +370,18 @@ export default function Product() {
     selectedOrFirstAvailableVariant: selectedVariant,
   });
 
+  // Surf Prints: the variant says how many pictures, the buyer picks which.
+  const [printPicks, setPrintPicks] = useState<Array<string>>([]);
+  const printsTotal = isPrints
+    ? printCount(selectedVariant?.selectedOptions)
+    : 0;
+  const prints = chosenPrints(printPicks, printsTotal);
+  const optionValue = (name: string) =>
+    selectedVariant?.selectedOptions.find((o) => o.name === name)?.value;
+  const slotCount = customizerKind
+    ? CUSTOMIZER_CONFIG[customizerKind].slotCount
+    : printsTotal;
+
   const {title, descriptionHtml} = product;
   const isEditing = Boolean(editLineId && initialPhotoState);
   const [photoAttributes, setPhotoAttributes] = useState(
@@ -358,7 +390,11 @@ export default function Product() {
       : null,
   );
 
-  const {dict} = useI18n();
+  const {dict, locale} = useI18n();
+  const lineAttributes = isPrints
+    ? printAttributes(prints, printsTotal, locale)
+    : photoAttributes;
+  const needsChoice = requiresPhotos || isPrints;
   const [photosFilled, setPhotosFilled] = useState(
     initialPhotoState ? slotCount : 0,
   );
@@ -372,7 +408,7 @@ export default function Product() {
   const colorHex = colorValue
     ? (colorSwatch?.color ?? getOptionValueHex(colorValue) ?? null)
     : null;
-  const ready = !requiresPhotos || Boolean(photoAttributes);
+  const ready = !needsChoice || Boolean(lineAttributes);
   // All photos are in but not approved yet: the customizer's own "approve"
   // button is the one action, so the add-to-cart block steps aside.
   const awaitingApproval =
@@ -382,17 +418,15 @@ export default function Product() {
     photosFilled >= slotCount;
   const available = Boolean(selectedVariant?.availableForSale);
   // Specs: the product's `marketing.specs` metaobjects when set in Shopify,
-  // else (Printboard) the i18n fallback.
+  // else the i18n fallback (Printboard, Surf Prints).
+  const fallbackSpecs = (
+    isPrint ? dict.printboard.specs : isPrints ? dict.prints.specs : []
+  ) as Array<{label: string; value: string}>;
   const specs =
-    marketing.specs.length > 0 || !isPrint
+    marketing.specs.length > 0
       ? marketing.specs
-      : (
-          (dict.printboard?.specs ?? []) as Array<{
-            label: string;
-            value: string;
-          }>
-        ).map((spec, i) => ({
-          id: `pb-spec-${i}`,
+      : fallbackSpecs.map((spec, i) => ({
+          id: `spec-${i}`,
           label: spec.label,
           value: spec.value.replace('{size}', PRINTBOARD_SIZE_LABEL),
         }));
@@ -400,7 +434,9 @@ export default function Product() {
   // ATC tapped while photos are missing: bring the customizer into view and
   // put focus on the first empty slot so the next action is obvious.
   function goToCustomizer() {
-    const root = document.getElementById(CUSTOMIZER_ID);
+    const root = document.getElementById(
+      isPrints ? PRINTS_PICKER_ID : CUSTOMIZER_ID,
+    );
     if (!root) return;
     const reduce = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -409,6 +445,7 @@ export default function Product() {
     const target =
       root.querySelector<HTMLElement>('.board-slots__pick:not([disabled])') ??
       root.querySelector<HTMLElement>('.pb-own__btn:not([disabled])') ??
+      root.querySelector<HTMLElement>('.prints-pick:not(.on)') ??
       root.querySelector<HTMLElement>(
         '.photo-customizer__approve:not([disabled])',
       );
@@ -423,17 +460,51 @@ export default function Product() {
   // live preview + photo slots → add to cart → details. On desktop the
   // customizer moves into the left column via grid areas (product/pdp.css).
   return (
-    <div className="product">
+    <div className={`product${isPrints ? ' product--prints' : ''}`}>
       <JsonLd data={jsonLd} />
+      {isPrints ? (
+        <div className="product-media">
+          <PrintsWall
+            prints={prints}
+            count={printsTotal}
+            white={optionValue(PRINTS_OPTION.frame) === WHITE_FRAME}
+          />
+        </div>
+      ) : null}
       <ProductHead
         headlineHtml={marketing.headlineHtml}
         title={title}
         isPrint={isPrint}
         price={selectedVariant?.price}
         compareAtPrice={selectedVariant?.compareAtPrice}
+        note={isPrints ? dict.prints.note : undefined}
+        uspIcons={isPrints ? PRINTS_USPS : undefined}
       />
       <div className="product-variant">
-        <ProductOptions productOptions={productOptions} />
+        {isPrints ? (
+          <>
+            <ProductOptions
+              productOptions={productOptions.filter(
+                (o) => o.name === PRINTS_OPTION.pictures,
+              )}
+              headings={{[PRINTS_OPTION.pictures]: dict.prints.howMany}}
+            />
+            {printsTotal < SURF_PRINTS.length ? (
+              <PrintsPicker
+                picks={printPicks}
+                count={printsTotal}
+                onChange={setPrintPicks}
+              />
+            ) : null}
+            <ProductOptions
+              productOptions={productOptions.filter(
+                (o) => o.name !== PRINTS_OPTION.pictures,
+              )}
+            />
+          </>
+        ) : (
+          <ProductOptions productOptions={productOptions} />
+        )}
       </div>
       {requiresPhotos ? (
         <div className="product-media" id={CUSTOMIZER_ID}>
@@ -459,14 +530,15 @@ export default function Product() {
       >
         <ProductCartAction
           selectedVariant={selectedVariant}
-          requiresPhotos={requiresPhotos}
+          requiresPhotos={needsChoice}
           isEditing={isEditing}
           editLineId={editLineId}
-          photoAttributes={photoAttributes}
-          photosFilled={photosFilled}
+          photoAttributes={lineAttributes}
+          photosFilled={isPrints ? prints.length : photosFilled}
           slotCount={slotCount}
           kind={customizerKind}
           onNeedPhotos={goToCustomizer}
+          focusOnReady={!isPrints}
         />
       </div>
       <ProductSpecs specs={specs} />
@@ -478,20 +550,25 @@ export default function Product() {
       ) : null}
       {isPrint ? (
         <PrintboardOnTheWall images={product.images.nodes} />
-      ) : (
+      ) : isPrints ? null : (
         <InYourHome
           lifestyle={marketing.lifestyle}
           second={marketing.lifestyleSecond}
         />
       )}
-      {!isPrint ? <CustomerWalls /> : null}
+      {!isPrint && !isPrints ? <CustomerWalls /> : null}
       {!isEditing ? (
         <StickyBuyBar
           buyRef={buyRef}
           price={selectedVariant?.price}
           colorHex={colorHex}
           colorName={
-            colorValue ? translateOptionValue(dict, colorValue) : undefined
+            colorValue || isPrints
+              ? translateOptionValue(
+                  dict,
+                  colorValue ?? optionValue(PRINTS_OPTION.pictures) ?? '',
+                )
+              : undefined
           }
           ready={ready}
           available={available}
