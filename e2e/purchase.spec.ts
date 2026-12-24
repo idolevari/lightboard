@@ -178,8 +178,11 @@ test('the sticky bar approves once every photo is in', async ({
   const bar = page.getByRole('region', {name: he.product.stickyLabel});
   await bar.getByRole('button', {name: t.approve}).click();
   await expect(page.getByText(t.ready)).toBeVisible();
+  // Approving brings the main button on screen, and the bar steps aside.
   await expect(
-    bar.getByRole('button', {name: he.product.addToCart}),
-  ).toBeAttached();
+    page
+      .locator('.product-buy')
+      .getByRole('button', {name: new RegExp(he.product.addToCart)}),
+  ).toBeInViewport();
   expect(uploadCalls.count).toBe(0);
 });
