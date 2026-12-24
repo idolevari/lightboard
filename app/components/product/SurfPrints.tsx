@@ -15,17 +15,20 @@ export function PrintsWall({
   prints,
   count,
   white,
+  small = false,
 }: {
   prints: ReadonlyArray<SurfPrint>;
   count: number;
   white: boolean;
+  /** Cart thumbnail size. */
+  small?: boolean;
 }) {
   const {dict, locale} = useI18n();
   const t = dict.prints;
   const names = printNames(prints, locale);
   return (
     <div
-      className={`prints-wall prints-wall--${count}${white ? ' is-white' : ''}`}
+      className={`prints-wall prints-wall--${count}${white ? ' is-white' : ''}${small ? ' prints-wall--small' : ''}`}
       role="img"
       aria-label={names ? `${t.wallLabel}: ${names}` : t.wallEmpty}
     >
@@ -38,7 +41,7 @@ export function PrintsWall({
           >
             {print ? (
               <img
-                src={printUrl(print, count === 1 ? 800 : 500)}
+                src={printUrl(print, small ? 160 : count === 1 ? 800 : 500)}
                 alt=""
                 width={1000}
                 height={1500}

@@ -1,9 +1,12 @@
 /**
  * Surf Prints: six framed 20×30 cm pictures, sold as 1, 3 or all 6.
  *
- * The number of pictures and the frame are Shopify variants (options
- * "Pictures" and "Frame"). Which pictures the buyer wants is a cart line
- * attribute, so the studio sees the names on the order.
+ * The number of pictures and the frame are Shopify variants. Their names are
+ * Hebrew in Shopify with an English translation, because checkout shows them
+ * as they are; both languages are listed in PICTURE_COUNTS and WHITE_FRAMES
+ * below, so renaming one in Shopify needs a change here too. Which pictures
+ * the buyer wants is a cart line attribute, so the studio sees the names on
+ * the order.
  *
  * TO ADD OR REPLACE A PICTURE (owner): upload a web-size copy (1000×1500) in
  * Shopify Admin → Content → Files and edit the entry below. Keep the `id`
@@ -14,19 +17,34 @@ import {withParams} from '~/lib/photos';
 
 export const SURF_PRINTS_HANDLE = 'surf-prints';
 
-export const PRINTS_OPTION = {pictures: 'Pictures', frame: 'Frame'} as const;
+/** The "how many" option, by its Shopify name in each language. */
+const PICTURES_OPTION = new Set(['תמונות', 'Pictures']);
 
-/** What the page opens on when the link doesn't name a variant. */
+const PICTURE_COUNTS: Record<string, number> = {
+  'תמונה אחת': 1,
+  '3 תמונות': 3,
+  'כל השש': 6,
+  '1 picture': 1,
+  '3 pictures': 3,
+  '6 pictures': 6,
+};
+
+const WHITE_FRAMES = new Set(['לבן', 'White']);
+
+/**
+ * What the page opens on when the link doesn't name a variant. Shopify
+ * ignores the pair that isn't in the page's language.
+ */
 export const PRINTS_DEFAULT_OPTIONS = [
-  {name: PRINTS_OPTION.pictures, value: '6 pictures'},
-  {name: PRINTS_OPTION.frame, value: 'Natural wood'},
+  {name: 'תמונות', value: 'כל השש'},
+  {name: 'מסגרת', value: 'עץ טבעי'},
+  {name: 'Pictures', value: '6 pictures'},
+  {name: 'Frame', value: 'Natural wood'},
 ];
-
-export const WHITE_FRAME = 'White';
 
 /** Cart line attributes. Shopify hides keys starting with `_` at checkout. */
 export const PRINTS_ATTR = {
-  names: 'Prints',
+  names: {he: 'נבחרו', en: 'Prints'},
   ids: '_Print IDs',
 } as const;
 
@@ -91,13 +109,24 @@ export function withDefaultPrintOptions(
   ];
 }
 
-/** Pictures in a variant: "3 pictures" → 3. */
+/** Pictures in a variant: "3 תמונות" → 3. */
 export function printCount(
   options: ReadonlyArray<SelectedOption> | null | undefined,
 ): number {
-  const value = options?.find((o) => o.name === PRINTS_OPTION.pictures)?.value;
-  const n = parseInt(value ?? '', 10);
-  return n > 0 ? Math.min(n, SURF_PRINTS.length) : 0;
+  const value = options?.find((o) => isPicturesOption(o.name))?.value;
+  return value && Object.hasOwn(PICTURE_COUNTS, value)
+    ? PICTURE_COUNTS[value]
+    : 0;
+}
+
+export function isPicturesOption(name: string): boolean {
+  return PICTURES_OPTION.has(name);
+}
+
+export function isWhiteFrame(
+  options: ReadonlyArray<SelectedOption> | null | undefined,
+): boolean {
+  return Boolean(options?.some((o) => WHITE_FRAMES.has(o.value)));
 }
 
 /**
@@ -151,7 +180,10 @@ export function printAttributes(
 ): Array<{key: string; value: string}> | null {
   if (count === 0 || prints.length !== count) return null;
   return [
-    {key: PRINTS_ATTR.names, value: printNames(prints, locale)},
+    {
+      key: locale === 'en' ? PRINTS_ATTR.names.en : PRINTS_ATTR.names.he,
+      value: printNames(prints, locale),
+    },
     {key: PRINTS_ATTR.ids, value: prints.map((p) => p.id).join(',')},
   ];
 }

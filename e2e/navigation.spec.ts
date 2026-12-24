@@ -103,3 +103,24 @@ test('unknown URLs render the 404 page', async ({page}) => {
     '/',
   );
 });
+
+test('WhatsApp sits in the header next to the cart', async ({page}) => {
+  await page.goto('/products/surf-prints');
+  const link = page
+    .getByRole('banner')
+    .getByRole('link', {name: he.whatsapp.label});
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute(
+    'href',
+    /^https:\/\/(wa\.me|api\.whatsapp\.com)\//,
+  );
+  // Nothing in the header is squeezed out of the screen.
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({width, height: 700});
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
+    await expect(link).toBeInViewport({ratio: 1});
+  }
+});

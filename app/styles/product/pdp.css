@@ -197,9 +197,9 @@ button.atc-btn:disabled { background: var(--cream-3); color: var(--ink-soft); cu
     transition: transform var(--dur-ui) var(--ease-out-soft);
   }
   .sticky-buy.is-visible { transform: none; }
-  /* FABs ride above the bar while it is up. */
-  .wa-fab, .a11y-toggle { transition: translate var(--dur-ui) var(--ease-out-soft), transform 0.15s ease, filter 0.15s ease, background 0.15s ease; }
-  body.has-buybar :is(.wa-fab, .a11y-toggle) {
+  /* The accessibility button rides above the bar while it is up. */
+  .a11y-toggle { transition: translate var(--dur-ui) var(--ease-out-soft), transform 0.15s ease, filter 0.15s ease, background 0.15s ease; }
+  body.has-buybar .a11y-toggle {
     translate: 0 calc(-72px - env(safe-area-inset-bottom, 0px));
   }
   body.has-buybar .a11y-panel { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }

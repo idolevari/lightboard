@@ -19,10 +19,11 @@ import {LINE_ATTR} from '~/lib/customizer-config';
 import {withParams} from '~/lib/photos';
 import {findPreset, presetLabel} from '~/lib/printboard-presets';
 import {
+  isWhiteFrame,
   printNames,
-  printUrl as surfPrintUrl,
   printsFromAttributes,
 } from '~/lib/surf-prints';
+import {PrintsWall} from '~/components/product/SurfPrints';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment | CartReturn>;
 
@@ -119,14 +120,15 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
                 .join(' – ')}
             />
           </div>
-        ) : prints.length === 1 ? (
-          // The variant photo shows one fixed picture; show the chosen one.
-          <img
-            className="cart-line-image cart-line-image--print"
-            src={surfPrintUrl(prints[0], 240)}
-            alt={title}
-            loading="lazy"
-          />
+        ) : prints.length > 0 ? (
+          <div className="cart-line-image cart-line-image--prints">
+            <PrintsWall
+              prints={prints}
+              count={prints.length}
+              white={isWhiteFrame(selectedOptions)}
+              small
+            />
+          </div>
         ) : (
           image && (
             <Image
@@ -181,17 +183,6 @@ export function CartLineItem({layout, line, childrenMap}: CartLineItemProps) {
           </ul>
           {prints.length > 0 ? (
             <div className="cart-line-photos">
-              <div className="cart-line-prints" aria-hidden="true">
-                {prints.map((p) => (
-                  <img
-                    key={p.id}
-                    src={surfPrintUrl(p, 120)}
-                    alt=""
-                    className="cart-line-photos__thumb is-print"
-                    loading="lazy"
-                  />
-                ))}
-              </div>
               <p className="cart-line-design">{printNames(prints, locale)}</p>
             </div>
           ) : null}

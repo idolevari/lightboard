@@ -21,11 +21,11 @@ import {
  */
 export function ProductOptions({
   productOptions,
-  headings,
+  heading,
 }: {
   productOptions: MappedProductOptions[];
-  /** Heading per option name, where the plain translated name isn't enough. */
-  headings?: Record<string, string>;
+  /** Heading to show instead of the option's own name. */
+  heading?: string;
 }) {
   const navigate = useNavigate();
   const {dict, to, locale} = useI18n();
@@ -43,10 +43,7 @@ export function ProductOptions({
         return (
           <div className="product-options" key={option.name}>
             <div className="feat3-picker-head" id={headId}>
-              <span>
-                {headings?.[option.name] ??
-                  translateOptionName(dict, option.name)}
-              </span>
+              <span>{heading ?? translateOptionName(dict, option.name)}</span>
             </div>
             <div
               className="feat3-swatches"

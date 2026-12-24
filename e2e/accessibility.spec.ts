@@ -4,6 +4,7 @@ import {
   PRODUCT_PATH,
   addBoardToCart,
   expect,
+  he,
   test,
   waitForHydration,
 } from './support';
@@ -57,8 +58,11 @@ test('printboard page has no serious accessibility violations', async ({
 test('surf prints page has no serious accessibility violations', async ({
   page,
 }) => {
-  await page.goto('/products/surf-prints?Pictures=3+pictures');
+  await page.goto('/products/surf-prints');
   await waitForHydration(page);
+  await page
+    .getByRole('radio', {name: he.product.optionValues['3 pictures']})
+    .click();
   await page.locator('.prints-pick').first().click();
   await expectNoSeriousViolations(page, 'surf-prints');
 });

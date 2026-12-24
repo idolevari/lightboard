@@ -114,6 +114,6 @@
 }
 
 /* ---------- Cart line ---------- */
-.cart-line-photos__thumb.is-print { aspect-ratio: 2 / 3; width: 30px !important; height: auto !important; border-radius: 2px; }
-.cart-line-prints { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
-.cart-line-image--print { width: 100px; height: 100px; object-fit: cover; object-position: 50% 75%; }
+.cart-line-image--prints { flex: 0 0 auto; width: 100px; height: 100px; }
+.prints-wall--small { position: static; height: 100%; gap: 5px; border-radius: 4px; }
+.prints-wall--small .prints-frame { padding: 2px; box-shadow: 0 1px 3px rgba(58, 42, 26, 0.35); }
