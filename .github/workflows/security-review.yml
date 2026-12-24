@@ -33,6 +33,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The action copies its results here; a file committed in the PR must not
+      # stand in for them.
+      - name: Clear old results
+        run: rm -rf claudecode-results.json
+
       - name: Run Claude security review
         # The action publishes no releases or tags; pinned to the main HEAD
         # commit of 2026-12-22 instead of the moving @main branch.
@@ -40,4 +45,21 @@ jobs:
         with:
           claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           comment-pr: true
+          # Default is only the first push of a PR; later pushes would pass
+          # without a review.
+          run-every-commit: true
           exclude-directories: 'public,scripts'
+
+      # The action only logs a warning when the review itself fails (no
+      # credits, retired model, timeout), which used to leave a green check.
+      - name: Fail if the review did not run
+        run: |
+          if [ ! -s claudecode-results.json ]; then
+            echo "::error::The security review left no results, so nothing was reviewed."
+            exit 1
+          fi
+          if ! jq -e '(.error | not) and .analysis_summary.review_completed == true' claudecode-results.json > /dev/null; then
+            echo "::error::The security review did not finish: $(jq -r '.error // "no completed review in the results"' claudecode-results.json | head -c 500 | tr '\r\n' '  ')"
+            exit 1
+          fi
+          echo "Reviewed $(jq -r '.analysis_summary.files_reviewed' claudecode-results.json) files."

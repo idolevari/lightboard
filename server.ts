@@ -2,6 +2,7 @@ import * as serverBuild from 'virtual:react-router/server-build';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
 import {createHydrogenRouterContext} from '~/lib/context';
 import {legacyRedirect} from '~/lib/.server/legacy-redirects';
+import {wwwRedirect} from '~/lib/.server/www-redirect';
 
 /**
  * Export a fetch handler in module format.
@@ -13,6 +14,9 @@ export default {
     executionContext: ExecutionContext,
   ): Promise<Response> {
     try {
+      const www = wwwRedirect(request);
+      if (www) return www;
+
       const hydrogenContext = await createHydrogenRouterContext(
         request,
         env,
