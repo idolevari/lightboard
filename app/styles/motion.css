@@ -91,7 +91,6 @@
   .hero-tape-track,
   .feat3-swatch.on .dot,
   .lb-cart-count { animation: none !important; }
-  .scroll-hint::after { animation: none !important; }
   .hero-media img, .hero-media.is-active img { transform: none !important; transition: none !important; }
   .feat3-photo { transition: none; }
   .hero-cta, .feat3-cta, .final-cta-btn { transition: background var(--dur-ui) ease, color var(--dur-ui) ease; }

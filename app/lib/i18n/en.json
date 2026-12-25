@@ -143,7 +143,8 @@
     "ready": "3/3 photos ready",
     "replaceConfirm": "Replace the photos you chose with gallery photos?",
     "lowRes": "This photo is on the small side, so the print may look less sharp.",
-    "cropHint": "Drag to position, or use the arrow keys.",
+    "cropHint": "Drag to position.",
+    "cropHintKeys": "The arrow keys work too.",
     "slotsLabel": "Your photos"
   },
   "cart": {
@@ -317,7 +318,7 @@
     "reset": "Reset",
     "statementLink": "Accessibility statement",
     "skipToContent": "Skip to main content",
-    "quickActions": "Help and accessibility",
+    "quickActions": "Accessibility",
     "stopAnimations": "Stop animations"
   },
   "whatsapp": {
@@ -441,8 +442,8 @@
     ],
     "inYourHome": {
       "eyebrow": "— In your home",
-      "title": "Real boards, on real walls",
-      "caption": "Every Printboard is printed straight on the wood, so the grain still breathes through the photo."
+      "title": "How it looks on the wall",
+      "caption": "Every Printboard is printed straight on the wood, so the grain still shows through the photo."
     },
     "chooseDesign": "Choose a design"
   },

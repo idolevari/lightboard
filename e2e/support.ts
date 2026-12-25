@@ -79,7 +79,6 @@ export const test = base.extend<Fixtures>({
           .first()
           .click();
       },
-      {noWaitAfter: true},
     );
     await use(page);
   },
@@ -117,7 +116,10 @@ export async function addBoardToCart(page: Page) {
   await page.goto(PRODUCT_PATH);
   await waitForHydration(page);
   await page.getByRole('button', {name: t.surprise.button}).click();
-  await page.getByRole('button', {name: t.approve}).click();
+  await page
+    .locator('#customizer')
+    .getByRole('button', {name: t.approve})
+    .click();
   await expect(page.getByText(t.ready)).toBeVisible();
   // Wait for the real cart mutation, not just the optimistic line.
   const added = page.waitForResponse(

@@ -26,6 +26,17 @@
   font-display: swap;
   unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+202B, U+202E;
 }
+/* Only Ploni's space. JetBrains Mono comes first in --mono, so without this
+   its wide space lands between the Hebrew words of every small label. */
+@font-face {
+  font-family: "Ploni Space";
+  src: url("/fonts/ploni-light-aaa.woff2") format("woff2"),
+       url("/fonts/ploni-light-aaa.woff") format("woff");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+00A0;
+}
 
 :root {
   /* Editorial palette */

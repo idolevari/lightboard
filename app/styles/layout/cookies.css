@@ -1,0 +1,99 @@
+/*
+ * Shopify's cookie banner in the brand's look: cream card with a wave for a
+ * top edge and the van driving on it. The markup and its base styles come
+ * from Shopify's script, hence the ids. The words are edited in Shopify
+ * Admin → Settings → Customer privacy → Cookie banner.
+ *
+ * Accept and decline keep the same size, weight and contrast on purpose.
+ */
+#shopify-pc__banner {
+  --wave: 24px;
+  --van: 40px;
+  inset-inline: 0;
+  bottom: 0;
+  width: min(100%, 640px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: calc(var(--van) + var(--wave) + 4px) 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url('/illustrations/cookie-van.svg'),
+    url('/illustrations/cookie-wave.svg'),
+    linear-gradient(var(--cream), var(--cream));
+  background-repeat: no-repeat, repeat-x, no-repeat;
+  background-size: 80px auto, 240px var(--wave), 100% calc(100% - var(--van) - var(--wave) + 1px);
+  background-position: 20px 6px, 0 var(--van), 0 100%;
+  box-shadow: none;
+  filter: drop-shadow(0 -6px 18px rgba(11, 58, 74, 0.28));
+  font-family: var(--sans);
+}
+#shopify-pc__banner .shopify-pc__banner__body { margin: 0; }
+#shopify-pc__banner h2 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+#shopify-pc__banner p,
+#shopify-pc__banner p a {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+#shopify-pc__banner .shopify-pc__banner__btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+  margin-top: 12px;
+}
+#shopify-pc__banner button {
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+}
+#shopify-pc__banner .shopify-pc__banner__btn-accept { order: 1; background: var(--brand-lime); color: var(--ink); }
+#shopify-pc__banner .shopify-pc__banner__btn-decline { order: 2; background: var(--ink); color: var(--white); }
+#shopify-pc__banner .shopify-pc__banner__btn-manage-prefs {
+  order: 3;
+  grid-column: 1 / -1;
+  min-height: 44px;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+#shopify-pc__banner :is(button, a):focus-visible { outline: 3px solid var(--teal-ink); outline-offset: 2px; box-shadow: none; }
+
+@media (max-width: 768px) {
+  /* The accessibility button stays reachable while the banner is open
+     (after a choice Shopify leaves it in the page as display: none). */
+  html:has(#shopify-pc__banner[style*='block']) .a11y-toggle { bottom: calc(300px + env(safe-area-inset-bottom, 0px)); }
+  html[lang='en']:has(#shopify-pc__banner[style*='block']) .a11y-toggle { bottom: calc(362px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Preferences window (also opened from the footer's cookie settings). */
+#shopify-pc__prefs__dialog {
+  border-radius: 18px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+#shopify-pc__prefs__dialog :is(h2, h3, p, label, a) { color: var(--ink); }
+#shopify-pc__prefs__dialog :is(#shopify-pc__prefs__header-accept, #shopify-pc__prefs__header-decline, #shopify-pc__prefs__header-save) {
+  min-height: 46px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 800;
+}
+#shopify-pc__prefs__dialog #shopify-pc__prefs__header-accept { background: var(--brand-lime); }
+#shopify-pc__prefs__dialog #shopify-pc__prefs__header-decline { background: var(--ink); color: var(--white); }
+#shopify-pc__prefs__dialog input[type='checkbox'] { accent-color: var(--ink); }

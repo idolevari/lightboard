@@ -434,7 +434,9 @@ export default function Product() {
         }));
 
   // ATC tapped while photos are missing: bring the customizer into view and
-  // put focus on the first empty slot so the next action is obvious.
+  // put focus on the first empty slot so the next action is obvious. Once
+  // everything is in, only the sticky bar can get here and it reads
+  // "approve", so it does exactly that.
   function goToCustomizer() {
     const root = document.getElementById(
       isPrints ? PRINTS_PICKER_ID : CUSTOMIZER_ID,
@@ -443,14 +445,22 @@ export default function Product() {
     const reduce = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
+    const approve = awaitingApproval
+      ? root.querySelector<HTMLButtonElement>('.photo-customizer__approve')
+      : null;
+    if (approve) {
+      approve.scrollIntoView({
+        block: 'center',
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+      approve.click();
+      return;
+    }
     root.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
     const target =
       root.querySelector<HTMLElement>('.board-slots__pick:not([disabled])') ??
       root.querySelector<HTMLElement>('.pb-own__btn:not([disabled])') ??
-      root.querySelector<HTMLElement>('.prints-pick:not(.on)') ??
-      root.querySelector<HTMLElement>(
-        '.photo-customizer__approve:not([disabled])',
-      );
+      root.querySelector<HTMLElement>('.prints-pick:not(.on)');
     target?.focus({preventScroll: true});
     root.classList.remove('is-pulsing');
     // Restart the attention pulse on the slot strip.
@@ -571,10 +581,12 @@ export default function Product() {
           available={available}
           pendingLabel={
             isPrint
-              ? photosFilled > 0
-                ? dict.printboard?.approve
-                : dict.printboard?.chooseDesign
-              : undefined
+              ? awaitingApproval
+                ? dict.printboard.approve
+                : dict.printboard.chooseDesign
+              : awaitingApproval
+                ? dict.photoCustomizer.approve
+                : undefined
           }
         />
       ) : null}

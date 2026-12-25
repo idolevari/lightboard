@@ -68,12 +68,17 @@ test('buy a Lightboard up to the checkout redirect', async ({
     ).toBeVisible();
     // While photos await approval, "approve" is the only action: the
     // add-to-cart block steps aside.
-    await expect(page.getByRole('button', {name: t.approve})).toBeVisible();
+    await expect(
+      page.locator('#customizer').getByRole('button', {name: t.approve}),
+    ).toBeVisible();
     await expect(buy).toBeHidden();
   });
 
   await test.step('approve the photos', async () => {
-    await page.getByRole('button', {name: t.approve}).click();
+    await page
+      .locator('#customizer')
+      .getByRole('button', {name: t.approve})
+      .click();
     await expect(page.getByText(t.ready)).toBeVisible();
     // Gallery photos are already on the CDN, so approving must not upload.
     expect(uploadCalls.count).toBe(0);
@@ -138,7 +143,10 @@ test('removing a photo after approval blocks add to cart again', async ({
   const buy = page.locator('.product-buy');
 
   await page.getByRole('button', {name: t.surprise.button}).click();
-  await page.getByRole('button', {name: t.approve}).click();
+  await page
+    .locator('#customizer')
+    .getByRole('button', {name: t.approve})
+    .click();
   await expect(page.getByText(t.ready)).toBeVisible();
   await expect(
     buy.getByRole('button', {name: new RegExp(he.product.addToCart)}),
@@ -151,4 +159,30 @@ test('removing a photo after approval blocks add to cart again', async ({
   await expect(
     buy.getByRole('button', {name: new RegExp(he.product.addToCart)}),
   ).toHaveCount(0);
+});
+
+/**
+ * Regression: with all photos in, the sticky bar said "choose photos" and its
+ * tap scrolled away from the approve button. It now approves.
+ */
+test('the sticky bar approves once every photo is in', async ({
+  page,
+  isMobile,
+  uploadCalls,
+}) => {
+  test.skip(!isMobile, 'the sticky bar is mobile only');
+  await page.setViewportSize({width: 390, height: 700});
+  await page.goto(PRODUCT_PATH);
+  await waitForHydration(page);
+  await page.getByRole('button', {name: t.surprise.button}).click();
+  const bar = page.getByRole('region', {name: he.product.stickyLabel});
+  await bar.getByRole('button', {name: t.approve}).click();
+  await expect(page.getByText(t.ready)).toBeVisible();
+  // Approving brings the main button on screen, and the bar steps aside.
+  await expect(
+    page
+      .locator('.product-buy')
+      .getByRole('button', {name: new RegExp(he.product.addToCart)}),
+  ).toBeInViewport();
+  expect(uploadCalls.count).toBe(0);
 });
